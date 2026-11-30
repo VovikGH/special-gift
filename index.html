@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подарок для Денчика</title>
+  <style>
+    :root {
+      --bg-canvas: #f5f5f7;
+      --surface-white: #ffffff;
+      --surface-subtle: #fbfbfd;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border-hairline: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.13);
+      --shadow-card: 0 22px 54px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-btn: 0 4px 14px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-btn-hover: 0 8px 22px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
+      --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: var(--apple-font);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Белая минималистичная карточка в стиле Apple */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      padding: 44px 28px 36px;
+      border-radius: 30px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: cardFadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Сцена конверта: точный масштаб 0.8 от viewBox 300x195 -> 240px x 156px */
+    .envelope-stage {
+      width: 240px;
+      height: 156px;
+      margin: 4px auto 30px;
+      position: relative;
+      transition: margin-top 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.opened {
+      margin-top: 96px;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      box-shadow: 0 16px 32px rgba(74, 55, 25, 0.13);
+    }
+
+    /* 1. Внутренняя подкладка корпуса конверта */
+    .envelope-back-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    /* 2. Открытый верхний уголок: строго по линии сгиба y = 0 (84px от верха контейнера) */
+    .flap-open-wrap {
+      position: absolute;
+      left: 0;
+      top: -84px;
+      width: 240px;
+      height: 88px;
+      z-index: 2;
+      transform-origin: 50% 84px;
+      transform: scaleY(0);
+      opacity: 0;
+      transition:
+        transform 0.46s cubic-bezier(0, 0, 0.2, 1) 0.34s,
+        opacity 0.01s linear 0.34s;
+      pointer-events: none;
+    }
+
+    .envelope-stage.opened .flap-open-wrap {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+
+    .flap-open-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 3. Выезжающая карточка Apple Music */
+    .music-card {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      bottom: 12px;
+      height: 112px;
+      padding-bottom: 10px;
+      border-radius: 14px;
+      background: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(0) scale(0.98);
+      transition:
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
+        opacity 0.2s ease 0.32s;
+      pointer-events: none;
+    }
+
+    /* Цветное световое кольцо вокруг логотипа Apple Music */
+    .music-card::before {
+      content: "";
+      position: absolute;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 215deg,
+        #ff3b30,
+        #ff9500,
+        #34c759,
+        #00c7be,
+        #007aff,
+        #af52de,
+        #ff2d55,
+        #ff3b30
+      );
+      opacity: 0.84;
+      filter: blur(11px);
+      pointer-events: none;
+    }
+
+    .music-card::after {
+      content: "";
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #09090b 58%, rgba(9, 9, 11, 0.86) 80%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .envelope-stage.opened .music-card {
+      opacity: 1;
+      transform: translateY(-98px) scale(1);
+    }
+
+    .apple-music-lockup {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+    }
+
+    .apple-music-lockup svg {
+      width: 18px;
+      height: 22px;
+      fill: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .apple-music-lockup span {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .music-card-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 0.63rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* 4. Передний карман конверта с чётким значком Apple */
+    .envelope-front-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 5. Закрытый внешний верхний клапан — плавно складывается к линии сгиба y = 0 */
+    .flap-closed-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      transform-origin: 50% 0px;
+      transform: scaleY(1);
+      opacity: 1;
+      transition:
+        transform 0.34s cubic-bezier(0.45, 0, 1, 1),
+        opacity 0.01s linear 0.34s;
+      pointer-events: none;
+    }
+
+    .envelope-stage.opened .flap-closed-wrap {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+
+    .flap-closed-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Чёрная типографика в стиле Apple */
+    h1 {
+      font-size: clamp(1.55rem, 5vw, 1.92rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.18;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      font-weight: 400;
+      letter-spacing: -0.012em;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+    }
+
+    /* Ссылка в тексте — яблочный монохромный вариант */
+    .subtitle-link {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .subtitle-link:hover {
+      border-bottom-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .subtitle-link:active {
+      opacity: 0.6;
+    }
+
+    /* Белая акцентная кнопка с чёрным текстом */
+    .action-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 980px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-btn);
+      font-family: var(--apple-font);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        background-color 0.22s ease,
+        opacity 0.4s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      box-shadow: var(--shadow-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.985);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .action-btn:disabled {
+      cursor: default;
+    }
+
+    /* Плавное исчезновение кнопки до старта анимации конверта */
+    .action-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Белый блок подтверждения получения подписки */
+    .reward-summary {
+      display: none;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      animation: revealSummary 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .reward-summary.visible {
+      display: block;
+    }
+
+    .reward-summary-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .reward-summary-desc {
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    @keyframes revealSummary {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 40px 22px 30px;
+        border-radius: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="envelope-stage" id="envelope-stage" aria-hidden="true">
+      <div class="envelope-body">
+        <!-- 1. Внутренняя светлая подкладка корпуса конверта -->
+        <svg class="envelope-back-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
+          <defs>
+            <linearGradient id="innerLining" x1="150" y1="0" x2="150" y2="195" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e3e1da" />
+              <stop offset="45%" stop-color="#eeece5" />
+              <stop offset="100%" stop-color="#e3e0d7" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="300" height="195" rx="3" fill="url(#innerLining)" />
+        </svg>
+
+        <!-- 2. Открытый верхний уголок: внешняя крафт-окантовка строго до y = 0, светлая подкладка стыкуется бесшовно -->
+        <div class="flap-open-wrap">
+          <svg viewBox="0 -105 300 110" shape-rendering="geometricPrecision" fill="none">
+            <defs>
+              <linearGradient id="openFlapOuter" x1="150" y1="-105" x2="150" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#d2b483" />
+                <stop offset="100%" stop-color="#cfb486" />
+              </linearGradient>
+              <linearGradient id="openFlapInner" x1="150" y1="-90" x2="150" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#efede7" />
+                <stop offset="100%" stop-color="#e3e1da" />
+              </linearGradient>
+              <linearGradient id="creaseShadow" x1="150" y1="0" x2="150" y2="5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8c8678" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#8c8678" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- Внешняя окантовка из крафт-бумаги заканчивается строго на линии сгиба y = 0 -->
+            <path
+              d="M 0 0 C 12 -24, 34 -46, 66 -68 L 135 -100 C 145 -105, 155 -105, 165 -100 L 234 -68 C 266 -46, 288 -24, 300 0 Z"
+              fill="url(#openFlapOuter)"
+            />
+            <!-- Светлая внутренняя подкладка с микро-нахлёстом 2 ед. того же светлого оттенка против зазоров -->
+            <path
+              d="M 14 2 L 14 0 C 26 -20, 46 -38, 76 -57 L 138 -86 C 146 -90, 154 -90, 162 -86 L 224 -57 C 254 -38, 274 -20, 286 0 L 286 2 Z"
+              fill="url(#openFlapInner)"
+            />
+            <!-- Естественная мягкая тень бумажного сгиба вдоль y = 0 -->
+            <rect x="6" y="0" width="288" height="5" fill="url(#creaseShadow)" />
+          </svg>
+        </div>
+
+        <!-- 3. Выезжающая карточка Apple Music -->
+        <div class="music-card">
+          <div class="apple-music-lockup">
+            <svg viewBox="0 0 814 1000" aria-hidden="true">
+              <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
+              <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
+            </svg>
+            <span>music</span>
+          </div>
+          <div class="music-card-caption">Подписка Apple Music</div>
+        </div>
+
+        <!-- 4. Передний карман конверта с чётким значком Apple -->
+        <svg class="envelope-front-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
+          <defs>
+            <linearGradient id="sideFlapL" x1="0" y1="98" x2="145" y2="98" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#cfb486" />
+              <stop offset="100%" stop-color="#dfc79d" />
+            </linearGradient>
+            <linearGradient id="sideFlapR" x1="300" y1="98" x2="155" y2="98" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#cfb486" />
+              <stop offset="100%" stop-color="#dfc79d" />
+            </linearGradient>
+            <linearGradient id="bottomFlap" x1="150" y1="92" x2="150" y2="195" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e6d0a8" />
+              <stop offset="55%" stop-color="#dabf91" />
+              <stop offset="100%" stop-color="#caa977" />
+            </linearGradient>
+            <linearGradient id="appleSilverFill" x1="120" y1="60" x2="690" y2="960" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="36%" stop-color="#f3f4f6" />
+              <stop offset="72%" stop-color="#c3c8d0" />
+              <stop offset="100%" stop-color="#989ea8" />
+            </linearGradient>
+            <g id="cleanAppleMark">
+              <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
+              <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
+            </g>
+          </defs>
+
+          <!-- Левый и правый боковые клапаны с плавным бумажным изгибом -->
+          <path d="M 0 0 C 16 4, 34 14, 56 30 L 144 98 L 0 195 Z" fill="url(#sideFlapL)" />
+          <path d="M 300 0 C 284 4, 266 14, 244 30 L 156 98 L 300 195 Z" fill="url(#sideFlapR)" />
+
+          <!-- Деликатная тень под кромкой нижнего клапана -->
+          <path
+            d="M 0 195 C 18 172, 46 151, 78 131 L 136 96 C 145 91, 155 91, 164 96 L 222 131 C 254 151, 282 172, 300 195 Z"
+            fill="#8c6c39"
+            opacity="0.14"
+          />
+
+          <!-- Нижний скруглённый клапан -->
+          <path
+            d="M 0 195 C 18 173, 46 153, 78 133 L 136 98 C 145 93, 155 93, 164 98 L 222 133 C 254 153, 282 173, 300 195 Z"
+            fill="url(#bottomFlap)"
+            stroke="#eddab7"
+            stroke-width="0.9"
+          />
+
+          <!-- Чёткий серебристый значок Apple -->
+          <g transform="translate(134.5, 117) scale(0.038)">
+            <use href="#cleanAppleMark" transform="translate(0, 14)" fill="#f5e7cc" opacity="0.75" />
+            <use href="#cleanAppleMark" transform="translate(0, -12)" fill="#785c32" opacity="0.45" />
+            <use
+              href="#cleanAppleMark"
+              fill="url(#appleSilverFill)"
+              stroke="#868c96"
+              stroke-width="7"
+              stroke-linejoin="round"
+            />
+          </g>
+        </svg>
+
+        <!-- 5. Закрытый внешний верхний клапан -->
+        <div class="flap-closed-wrap">
+          <svg viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
+            <defs>
+              <linearGradient id="topFlapOuter" x1="150" y1="0" x2="150" y2="103" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e5cfa7" />
+                <stop offset="68%" stop-color="#d8be90" />
+                <stop offset="100%" stop-color="#c9aa78" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 0 1.5 C 18 25.5, 46 47.5, 78 68.5 L 136 102 C 145 107, 155 107, 164 102 L 222 68.5 C 254 47.5, 282 25.5, 300 1.5 Z"
+              fill="#6e5326"
+              opacity="0.15"
+            />
+            <path
+              d="M 0 0 C 18 24, 46 46, 78 67 L 136 99.5 C 145 104.5, 155 104.5, 164 99.5 L 222 67 C 254 46, 282 24, 300 0 Z"
+              fill="url(#topFlapOuter)"
+              stroke="#c5a674"
+              stroke-width="0.9"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <h1 id="main-title">Персональное предложение</h1>
+    <p class="subtitle" id="main-subtitle">
+      Внутри конверта находится сюрприз. Нажмите кнопку ниже, чтобы открыть его.
+    </p>
+
+    <button type="button" class="action-btn" id="open-btn">
+      Открыть подарок
+    </button>
+
+    <div class="reward-summary" id="reward-summary" aria-live="polite">
+      <div class="reward-summary-title">Эксклюзивно для абонентов МТС</div>
+      <div class="reward-summary-desc">
+        Бесплатный период предоставляется новым пользователям сервиса Apple Music. 
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ================= НАСТРОЙКИ =================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOplllWN_IoUEy_fTlOfsJF_lxufKljKLJ_gBmv3_q9VzPV4Ze0OvX8saSDAUl5Dq1wg/exec";
+    const FRIEND_NAME = "Денчик";
+    const MUSIC_URL = "https://moskva.mts.ru/personal/servisy/apple-music";
+    // =============================================
+
+    const titleEl = document.getElementById("main-title");
+    const subtitleEl = document.getElementById("main-subtitle");
+    const envelopeEl = document.getElementById("envelope-stage");
+    const btnEl = document.getElementById("open-btn");
+    const summaryEl = document.getElementById("reward-summary");
+
+    if (FRIEND_NAME.trim()) {
+      titleEl.textContent = `Подарок для Вас`;
+    }
+
+    async function notifyTelegram() {
+      if (!GOOGLE_SCRIPT_URL) return;
+
+      const now = new Date().toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const who = FRIEND_NAME.trim() ? FRIEND_NAME.trim() : "Друг";
+      const message =
+        `🎁 <b>${who} открыл конверт и получил подарок — подписку Apple Music!</b>\n` +
+        `🕒 Время: ${now}\n\n` +
+        `Пора подключать подписку!`;
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ text: message })
+        });
+      } catch (err) {
+        console.error("Ошибка отправки уведомления:", err);
+      }
+    }
+
+    let isOpened = false;
+
+    btnEl.addEventListener("click", async () => {
+      if (isOpened) return;
+      isOpened = true;
+
+      // 1. Сразу показываем "Открываем..." и начинаем затухание кнопки —
+      //    конверт ещё стоит закрытым и начнёт открываться только потом
+      btnEl.disabled = true;
+      btnEl.textContent = "Открываем...";
+      btnEl.classList.add("hidden");
+
+      await Promise.all([
+        notifyTelegram(),
+        new Promise((resolve) => setTimeout(resolve, 400))
+      ]);
+
+      // Убираем кнопку из потока, когда затухание уже завершилось
+      btnEl.style.display = "none";
+
+      // 2. Только теперь начинаем открывать конверт
+      envelopeEl.classList.add("opened");
+
+      setTimeout(() => {
+        titleEl.textContent = "Подписка Apple Music";
+        subtitleEl.innerHTML =
+          `Вам доступен 1 месяц Apple Music бесплатно. Активировать доступ можно по ` +
+          `<a class="subtitle-link" href="${MUSIC_URL}" target="_blank" rel="noopener">ссылке</a>.`;
+        summaryEl.classList.add("visible");
+      }, 360);
+    });
+  </script>
+</body>
+</html>
