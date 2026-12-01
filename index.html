@@ -28,16 +28,64 @@
 
     body {
       min-height: 100dvh;
+      margin: 0;
+      padding: 0;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      flex-direction: column;
       font-family: var(--apple-font);
       color: var(--text-primary);
       background-color: var(--bg-canvas);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
+    }
+
+    /* Верхняя панель с логотипом в левом углу */
+    .top-header {
+      width: 100%;
+      padding: 18px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    .corner-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      /* Растворяет светлый фон картинки, оставляя чистый логотип на фоне страницы */
+      filter: contrast(1.08) brightness(1.04);
+      mix-blend-mode: multiply;
+      clip-path: inset(2px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Контейнер, центрирующий карточку строго ниже логотипа */
+    .page-center {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px 28px;
+    }
+
+    @media (max-width: 480px) {
+      .top-header {
+        padding: 14px 16px 0;
+      }
+
+      .corner-logo {
+        width: 38px;
+        height: 38px;
+      }
+
+      .page-center {
+        padding: 10px 16px 24px;
+      }
     }
 
     /* Белая минималистичная карточка в стиле Apple */
@@ -385,168 +433,174 @@
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="envelope-stage" id="envelope-stage" aria-hidden="true">
-      <div class="envelope-body">
-        <!-- 1. Внутренняя светлая подкладка корпуса конверта -->
-        <svg class="envelope-back-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
-          <defs>
-            <linearGradient id="innerLining" x1="150" y1="0" x2="150" y2="195" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e3e1da" />
-              <stop offset="45%" stop-color="#eeece5" />
-              <stop offset="100%" stop-color="#e3e0d7" />
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="300" height="195" rx="3" fill="url(#innerLining)" />
-        </svg>
+  <header class="top-header">
+    <img src="logo.jpg" alt="Apple Gift" class="corner-logo" />
+  </header>
 
-        <!-- 2. Открытый верхний уголок: внешняя крафт-окантовка строго до y = 0, светлая подкладка стыкуется бесшовно -->
-        <div class="flap-open-wrap">
-          <svg viewBox="0 -105 300 110" shape-rendering="geometricPrecision" fill="none">
+  <div class="page-center">
+    <main class="card">
+      <div class="envelope-stage" id="envelope-stage" aria-hidden="true">
+        <div class="envelope-body">
+          <!-- 1. Внутренняя светлая подкладка корпуса конверта -->
+          <svg class="envelope-back-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
             <defs>
-              <linearGradient id="openFlapOuter" x1="150" y1="-105" x2="150" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#d2b483" />
-                <stop offset="100%" stop-color="#cfb486" />
-              </linearGradient>
-              <linearGradient id="openFlapInner" x1="150" y1="-90" x2="150" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#efede7" />
-                <stop offset="100%" stop-color="#e3e1da" />
-              </linearGradient>
-              <linearGradient id="creaseShadow" x1="150" y1="0" x2="150" y2="5" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#8c8678" stop-opacity="0.22" />
-                <stop offset="100%" stop-color="#8c8678" stop-opacity="0" />
+              <linearGradient id="innerLining" x1="150" y1="0" x2="150" y2="195" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e3e1da" />
+                <stop offset="45%" stop-color="#eeece5" />
+                <stop offset="100%" stop-color="#e3e0d7" />
               </linearGradient>
             </defs>
-            <!-- Внешняя окантовка из крафт-бумаги заканчивается строго на линии сгиба y = 0 -->
-            <path
-              d="M 0 0 C 12 -24, 34 -46, 66 -68 L 135 -100 C 145 -105, 155 -105, 165 -100 L 234 -68 C 266 -46, 288 -24, 300 0 Z"
-              fill="url(#openFlapOuter)"
-            />
-            <!-- Светлая внутренняя подкладка с микро-нахлёстом 2 ед. того же светлого оттенка против зазоров -->
-            <path
-              d="M 14 2 L 14 0 C 26 -20, 46 -38, 76 -57 L 138 -86 C 146 -90, 154 -90, 162 -86 L 224 -57 C 254 -38, 274 -20, 286 0 L 286 2 Z"
-              fill="url(#openFlapInner)"
-            />
-            <!-- Естественная мягкая тень бумажного сгиба вдоль y = 0 -->
-            <rect x="6" y="0" width="288" height="5" fill="url(#creaseShadow)" />
+            <rect x="0" y="0" width="300" height="195" rx="3" fill="url(#innerLining)" />
           </svg>
-        </div>
-
-        <!-- 3. Выезжающая карточка Apple Music -->
-        <div class="music-card">
-          <div class="apple-music-lockup">
-            <svg viewBox="0 0 814 1000" aria-hidden="true">
-              <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
-              <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
+  
+          <!-- 2. Открытый верхний уголок: внешняя крафт-окантовка строго до y = 0, светлая подкладка стыкуется бесшовно -->
+          <div class="flap-open-wrap">
+            <svg viewBox="0 -105 300 110" shape-rendering="geometricPrecision" fill="none">
+              <defs>
+                <linearGradient id="openFlapOuter" x1="150" y1="-105" x2="150" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#d2b483" />
+                  <stop offset="100%" stop-color="#cfb486" />
+                </linearGradient>
+                <linearGradient id="openFlapInner" x1="150" y1="-90" x2="150" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#efede7" />
+                  <stop offset="100%" stop-color="#e3e1da" />
+                </linearGradient>
+                <linearGradient id="creaseShadow" x1="150" y1="0" x2="150" y2="5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8c8678" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#8c8678" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <!-- Внешняя окантовка из крафт-бумаги заканчивается строго на линии сгиба y = 0 -->
+              <path
+                d="M 0 0 C 12 -24, 34 -46, 66 -68 L 135 -100 C 145 -105, 155 -105, 165 -100 L 234 -68 C 266 -46, 288 -24, 300 0 Z"
+                fill="url(#openFlapOuter)"
+              />
+              <!-- Светлая внутренняя подкладка с микро-нахлёстом 2 ед. того же светлого оттенка против зазоров -->
+              <path
+                d="M 14 2 L 14 0 C 26 -20, 46 -38, 76 -57 L 138 -86 C 146 -90, 154 -90, 162 -86 L 224 -57 C 254 -38, 274 -20, 286 0 L 286 2 Z"
+                fill="url(#openFlapInner)"
+              />
+              <!-- Естественная мягкая тень бумажного сгиба вдоль y = 0 -->
+              <rect x="6" y="0" width="288" height="5" fill="url(#creaseShadow)" />
             </svg>
-            <span>music</span>
           </div>
-          <div class="music-card-caption">Подписка Apple Music</div>
-        </div>
-
-        <!-- 4. Передний карман конверта с чётким значком Apple -->
-        <svg class="envelope-front-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
-          <defs>
-            <linearGradient id="sideFlapL" x1="0" y1="98" x2="145" y2="98" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#cfb486" />
-              <stop offset="100%" stop-color="#dfc79d" />
-            </linearGradient>
-            <linearGradient id="sideFlapR" x1="300" y1="98" x2="155" y2="98" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#cfb486" />
-              <stop offset="100%" stop-color="#dfc79d" />
-            </linearGradient>
-            <linearGradient id="bottomFlap" x1="150" y1="92" x2="150" y2="195" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e6d0a8" />
-              <stop offset="55%" stop-color="#dabf91" />
-              <stop offset="100%" stop-color="#caa977" />
-            </linearGradient>
-            <linearGradient id="appleSilverFill" x1="120" y1="60" x2="690" y2="960" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="36%" stop-color="#f3f4f6" />
-              <stop offset="72%" stop-color="#c3c8d0" />
-              <stop offset="100%" stop-color="#989ea8" />
-            </linearGradient>
-            <g id="cleanAppleMark">
-              <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
-              <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
-            </g>
-          </defs>
-
-          <!-- Левый и правый боковые клапаны с плавным бумажным изгибом -->
-          <path d="M 0 0 C 16 4, 34 14, 56 30 L 144 98 L 0 195 Z" fill="url(#sideFlapL)" />
-          <path d="M 300 0 C 284 4, 266 14, 244 30 L 156 98 L 300 195 Z" fill="url(#sideFlapR)" />
-
-          <!-- Деликатная тень под кромкой нижнего клапана -->
-          <path
-            d="M 0 195 C 18 172, 46 151, 78 131 L 136 96 C 145 91, 155 91, 164 96 L 222 131 C 254 151, 282 172, 300 195 Z"
-            fill="#8c6c39"
-            opacity="0.14"
-          />
-
-          <!-- Нижний скруглённый клапан -->
-          <path
-            d="M 0 195 C 18 173, 46 153, 78 133 L 136 98 C 145 93, 155 93, 164 98 L 222 133 C 254 153, 282 173, 300 195 Z"
-            fill="url(#bottomFlap)"
-            stroke="#eddab7"
-            stroke-width="0.9"
-          />
-
-          <!-- Чёткий серебристый значок Apple -->
-          <g transform="translate(134.5, 117) scale(0.038)">
-            <use href="#cleanAppleMark" transform="translate(0, 14)" fill="#f5e7cc" opacity="0.75" />
-            <use href="#cleanAppleMark" transform="translate(0, -12)" fill="#785c32" opacity="0.45" />
-            <use
-              href="#cleanAppleMark"
-              fill="url(#appleSilverFill)"
-              stroke="#868c96"
-              stroke-width="7"
-              stroke-linejoin="round"
-            />
-          </g>
-        </svg>
-
-        <!-- 5. Закрытый внешний верхний клапан -->
-        <div class="flap-closed-wrap">
-          <svg viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
+  
+          <!-- 3. Выезжающая карточка Apple Music -->
+          <div class="music-card">
+            <div class="apple-music-lockup">
+              <svg viewBox="0 0 814 1000" aria-hidden="true">
+                <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
+                <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
+              </svg>
+              <span>music</span>
+            </div>
+            <div class="music-card-caption">Подписка Apple Music</div>
+          </div>
+  
+          <!-- 4. Передний карман конверта с чётким значком Apple -->
+          <svg class="envelope-front-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
             <defs>
-              <linearGradient id="topFlapOuter" x1="150" y1="0" x2="150" y2="103" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#e5cfa7" />
-                <stop offset="68%" stop-color="#d8be90" />
-                <stop offset="100%" stop-color="#c9aa78" />
+              <linearGradient id="sideFlapL" x1="0" y1="98" x2="145" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#cfb486" />
+                <stop offset="100%" stop-color="#dfc79d" />
               </linearGradient>
+              <linearGradient id="sideFlapR" x1="300" y1="98" x2="155" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#cfb486" />
+                <stop offset="100%" stop-color="#dfc79d" />
+              </linearGradient>
+              <linearGradient id="bottomFlap" x1="150" y1="92" x2="150" y2="195" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e6d0a8" />
+                <stop offset="55%" stop-color="#dabf91" />
+                <stop offset="100%" stop-color="#caa977" />
+              </linearGradient>
+              <linearGradient id="appleSilverFill" x1="120" y1="60" x2="690" y2="960" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="36%" stop-color="#f3f4f6" />
+                <stop offset="72%" stop-color="#c3c8d0" />
+                <stop offset="100%" stop-color="#989ea8" />
+              </linearGradient>
+              <g id="cleanAppleMark">
+                <path d="M 788.1 340.9 C 782.3 345.4 679.9 403.1 679.9 531.4 C 679.9 679.8 810.2 732.3 814.1 733.6 C 813.5 736.2 793.4 805.5 745.4 875.5 C 702.6 937.1 657.9 998.6 589.9 998.6 C 522.8 998.6 504.4 959.1 425.9 959.1 C 349.4 959.1 322.2 999.9 260.0 999.9 C 197.8 999.9 141.7 942.9 93.9 872.9 C 40.9 795.2 0 676.3 0 564.1 C 0 384.5 116.7 289.4 231.6 289.4 C 292.6 289.4 343.5 331.7 381.9 331.7 C 418.5 331.7 475.7 286.9 545.2 286.9 C 571.5 286.9 702.1 297.5 788.1 340.9 Z" />
+                <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
+              </g>
             </defs>
+  
+            <!-- Левый и правый боковые клапаны с плавным бумажным изгибом -->
+            <path d="M 0 0 C 16 4, 34 14, 56 30 L 144 98 L 0 195 Z" fill="url(#sideFlapL)" />
+            <path d="M 300 0 C 284 4, 266 14, 244 30 L 156 98 L 300 195 Z" fill="url(#sideFlapR)" />
+  
+            <!-- Деликатная тень под кромкой нижнего клапана -->
             <path
-              d="M 0 1.5 C 18 25.5, 46 47.5, 78 68.5 L 136 102 C 145 107, 155 107, 164 102 L 222 68.5 C 254 47.5, 282 25.5, 300 1.5 Z"
-              fill="#6e5326"
-              opacity="0.15"
+              d="M 0 195 C 18 172, 46 151, 78 131 L 136 96 C 145 91, 155 91, 164 96 L 222 131 C 254 151, 282 172, 300 195 Z"
+              fill="#8c6c39"
+              opacity="0.14"
             />
+  
+            <!-- Нижний скруглённый клапан -->
             <path
-              d="M 0 0 C 18 24, 46 46, 78 67 L 136 99.5 C 145 104.5, 155 104.5, 164 99.5 L 222 67 C 254 46, 282 24, 300 0 Z"
-              fill="url(#topFlapOuter)"
-              stroke="#c5a674"
+              d="M 0 195 C 18 173, 46 153, 78 133 L 136 98 C 145 93, 155 93, 164 98 L 222 133 C 254 153, 282 173, 300 195 Z"
+              fill="url(#bottomFlap)"
+              stroke="#eddab7"
               stroke-width="0.9"
             />
+  
+            <!-- Чёткий серебристый значок Apple -->
+            <g transform="translate(134.5, 117) scale(0.038)">
+              <use href="#cleanAppleMark" transform="translate(0, 14)" fill="#f5e7cc" opacity="0.75" />
+              <use href="#cleanAppleMark" transform="translate(0, -12)" fill="#785c32" opacity="0.45" />
+              <use
+                href="#cleanAppleMark"
+                fill="url(#appleSilverFill)"
+                stroke="#868c96"
+                stroke-width="7"
+                stroke-linejoin="round"
+              />
+            </g>
           </svg>
+  
+          <!-- 5. Закрытый внешний верхний клапан -->
+          <div class="flap-closed-wrap">
+            <svg viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
+              <defs>
+                <linearGradient id="topFlapOuter" x1="150" y1="0" x2="150" y2="103" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e5cfa7" />
+                  <stop offset="68%" stop-color="#d8be90" />
+                  <stop offset="100%" stop-color="#c9aa78" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 0 1.5 C 18 25.5, 46 47.5, 78 68.5 L 136 102 C 145 107, 155 107, 164 102 L 222 68.5 C 254 47.5, 282 25.5, 300 1.5 Z"
+                fill="#6e5326"
+                opacity="0.15"
+              />
+              <path
+                d="M 0 0 C 18 24, 46 46, 78 67 L 136 99.5 C 145 104.5, 155 104.5, 164 99.5 L 222 67 C 254 46, 282 24, 300 0 Z"
+                fill="url(#topFlapOuter)"
+                stroke="#c5a674"
+                stroke-width="0.9"
+              />
+            </svg>
+          </div>
         </div>
       </div>
-    </div>
-
-    <h1 id="main-title">Персональное предложение</h1>
-    <p class="subtitle" id="main-subtitle">
-      Внутри конверта находится сюрприз. Нажмите на кнопку ниже, чтобы открыть его.
-    </p>
-
-    <button type="button" class="action-btn" id="open-btn">
-      Открыть подарок
-    </button>
-
-    <div class="reward-summary" id="reward-summary" aria-live="polite">
-      <div class="reward-summary-title">Эксклюзивно для абонентов МТС</div>
-      <div class="reward-summary-desc">
-        Бесплатный период предоставляется новым пользователям сервиса Apple Music. 
+  
+      <h1 id="main-title">Персональное предложение</h1>
+      <p class="subtitle" id="main-subtitle">
+        Внутри конверта находится сюрприз. Нажмите на кнопку ниже, чтобы открыть его.
+      </p>
+  
+      <button type="button" class="action-btn" id="open-btn">
+        Открыть подарок
+      </button>
+  
+      <div class="reward-summary" id="reward-summary" aria-live="polite">
+        <div class="reward-summary-title">Эксклюзивно для абонентов МТС</div>
+        <div class="reward-summary-desc">
+          Бесплатный период предоставляется новым пользователям сервиса Apple Music. 
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script>
     // ================= НАСТРОЙКИ =================
