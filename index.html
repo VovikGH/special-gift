@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Подарок для Денчика</title>
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -60,7 +60,6 @@
       height: 44px;
       object-fit: contain;
       display: block;
-      /* Растворяет светлый фон картинки, оставляя чистый логотип на фоне страницы */
       filter: contrast(1.08) brightness(1.04);
       mix-blend-mode: multiply;
       clip-path: inset(2px);
@@ -122,7 +121,7 @@
       height: 156px;
       margin: 4px auto 30px;
       position: relative;
-      transition: margin-top 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: margin-top 0.82s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .envelope-stage.opened {
@@ -197,8 +196,8 @@
       opacity: 0;
       transform: translateY(0) scale(0.98);
       transition:
-        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
-        opacity 0.2s ease 0.32s;
+        transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
+        opacity 0.24s ease 0.32s;
       pointer-events: none;
     }
 
@@ -311,7 +310,7 @@
       display: block;
     }
 
-    /* Чёрная типографика в стиле Apple */
+    /* Чёрная типографика в стиле Apple с плавным кроссфейдом */
     h1 {
       font-size: clamp(1.55rem, 5vw, 1.92rem);
       font-weight: 700;
@@ -319,6 +318,9 @@
       line-height: 1.18;
       color: var(--text-primary);
       margin-bottom: 12px;
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .subtitle {
@@ -328,6 +330,20 @@
       line-height: 1.55;
       color: var(--text-secondary);
       margin-bottom: 30px;
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .text-fading-out {
+      opacity: 0 !important;
+      transform: translateY(-5px);
+    }
+
+    .text-preparing-in {
+      opacity: 0 !important;
+      transform: translateY(6px);
+      transition: none !important;
     }
 
     /* Ссылка в тексте — яблочный монохромный вариант */
@@ -347,6 +363,26 @@
       opacity: 0.6;
     }
 
+    /* Плавное схлопывание контейнера кнопки без скачка высоты карточки */
+    .btn-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-collapse.collapsed {
+      grid-template-rows: 0fr;
+    }
+
+    .btn-collapse-inner {
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .btn-collapse.collapsed .btn-collapse-inner {
+      overflow: hidden;
+    }
+
     /* Белая акцентная кнопка с чёрным текстом */
     .action-btn {
       width: 100%;
@@ -362,10 +398,10 @@
       color: var(--text-primary);
       cursor: pointer;
       transition:
-        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.22s ease,
         background-color 0.22s ease,
-        opacity 0.4s ease;
+        opacity 0.26s ease;
     }
 
     .action-btn:hover:not(:disabled) {
@@ -383,25 +419,49 @@
       cursor: default;
     }
 
-    /* Плавное исчезновение кнопки до старта анимации конверта */
-    .action-btn.hidden {
+    .action-btn.fading {
       opacity: 0;
+      transform: scale(0.98);
       pointer-events: none;
+    }
+
+    /* Плавное раскрытие контейнера финального блока условий */
+    .summary-expand {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .summary-expand.expanded {
+      grid-template-rows: 1fr;
+    }
+
+    .summary-expand-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .summary-expand-inner.settled {
+      overflow: visible;
     }
 
     /* Белый блок подтверждения получения подписки */
     .reward-summary {
-      display: none;
       padding: 18px 20px;
       border-radius: 18px;
       background: var(--surface-white);
       border: 1px solid var(--border-hairline);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-      animation: revealSummary 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .reward-summary.visible {
-      display: block;
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .reward-summary-title {
@@ -416,17 +476,6 @@
       font-size: 0.9rem;
       line-height: 1.48;
       color: var(--text-secondary);
-    }
-
-    @keyframes revealSummary {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
 
     @media (max-width: 420px) {
@@ -457,7 +506,7 @@
             </defs>
             <rect x="0" y="0" width="300" height="195" rx="3" fill="url(#innerLining)" />
           </svg>
-  
+
           <!-- 2. Открытый верхний уголок: внешняя крафт-окантовка строго до y = 0, светлая подкладка стыкуется бесшовно -->
           <div class="flap-open-wrap">
             <svg viewBox="0 -105 300 110" shape-rendering="geometricPrecision" fill="none">
@@ -489,7 +538,7 @@
               <rect x="6" y="0" width="288" height="5" fill="url(#creaseShadow)" />
             </svg>
           </div>
-  
+
           <!-- 3. Выезжающая карточка Apple Music -->
           <div class="music-card">
             <div class="apple-music-lockup">
@@ -501,7 +550,7 @@
             </div>
             <div class="music-card-caption">Подписка Apple Music</div>
           </div>
-  
+
           <!-- 4. Передний карман конверта с чётким значком Apple -->
           <svg class="envelope-front-svg" viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
             <defs>
@@ -529,18 +578,18 @@
                 <path d="M 405 268 C 395 145 475 35 582 0 C 596 125 512 238 405 268 Z" />
               </g>
             </defs>
-  
+
             <!-- Левый и правый боковые клапаны с плавным бумажным изгибом -->
             <path d="M 0 0 C 16 4, 34 14, 56 30 L 144 98 L 0 195 Z" fill="url(#sideFlapL)" />
             <path d="M 300 0 C 284 4, 266 14, 244 30 L 156 98 L 300 195 Z" fill="url(#sideFlapR)" />
-  
+
             <!-- Деликатная тень под кромкой нижнего клапана -->
             <path
               d="M 0 195 C 18 172, 46 151, 78 131 L 136 96 C 145 91, 155 91, 164 96 L 222 131 C 254 151, 282 172, 300 195 Z"
               fill="#8c6c39"
               opacity="0.14"
             />
-  
+
             <!-- Нижний скруглённый клапан -->
             <path
               d="M 0 195 C 18 173, 46 153, 78 133 L 136 98 C 145 93, 155 93, 164 98 L 222 133 C 254 153, 282 173, 300 195 Z"
@@ -548,7 +597,7 @@
               stroke="#eddab7"
               stroke-width="0.9"
             />
-  
+
             <!-- Чёткий серебристый значок Apple -->
             <g transform="translate(134.5, 117) scale(0.038)">
               <use href="#cleanAppleMark" transform="translate(0, 14)" fill="#f5e7cc" opacity="0.75" />
@@ -562,7 +611,7 @@
               />
             </g>
           </svg>
-  
+
           <!-- 5. Закрытый внешний верхний клапан -->
           <div class="flap-closed-wrap">
             <svg viewBox="0 0 300 195" shape-rendering="geometricPrecision" fill="none">
@@ -588,20 +637,28 @@
           </div>
         </div>
       </div>
-  
+
       <h1 id="main-title">Персональное предложение</h1>
       <p class="subtitle" id="main-subtitle">
         Внутри конверта находится сюрприз. Нажмите на кнопку ниже, чтобы открыть его.
       </p>
-  
-      <button type="button" class="action-btn" id="open-btn">
-        Открыть подарок
-      </button>
-  
-      <div class="reward-summary" id="reward-summary" aria-live="polite">
-        <div class="reward-summary-title">Эксклюзивно для абонентов МТС</div>
-        <div class="reward-summary-desc">
-          Бесплатный период предоставляется новым пользователям сервиса Apple Music. 
+
+      <div class="btn-collapse" id="btn-collapse">
+        <div class="btn-collapse-inner">
+          <button type="button" class="action-btn" id="open-btn">
+            Открыть подарок
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-expand" id="summary-expand">
+        <div class="summary-expand-inner" id="summary-expand-inner">
+          <div class="reward-summary" id="reward-summary" aria-live="polite">
+            <div class="reward-summary-title">Эксклюзивно для абонентов МТС</div>
+            <div class="reward-summary-desc">
+              Бесплатный период предоставляется новым пользователям сервиса Apple Music.
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -618,13 +675,16 @@
     const subtitleEl = document.getElementById("main-subtitle");
     const envelopeEl = document.getElementById("envelope-stage");
     const btnEl = document.getElementById("open-btn");
+    const btnCollapseEl = document.getElementById("btn-collapse");
+    const summaryExpandEl = document.getElementById("summary-expand");
+    const summaryInnerEl = document.getElementById("summary-expand-inner");
     const summaryEl = document.getElementById("reward-summary");
 
     if (FRIEND_NAME.trim()) {
       titleEl.textContent = `Подарок для Вас`;
     }
 
-    async function notifyTelegram() {
+    function notifyTelegram() {
       if (!GOOGLE_SCRIPT_URL) return;
 
       const now = new Date().toLocaleString("ru-RU", {
@@ -642,47 +702,61 @@
         `🕒 Время: ${now}\n\n` +
         `Пора подключать подписку!`;
 
-      try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ text: message })
-        });
-      } catch (err) {
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ text: message }),
+        keepalive: true
+      }).catch((err) => {
         console.error("Ошибка отправки уведомления:", err);
-      }
+      });
     }
 
     let isOpened = false;
 
-    btnEl.addEventListener("click", async () => {
+    btnEl.addEventListener("click", () => {
       if (isOpened) return;
       isOpened = true;
 
-      // 1. Сразу показываем "Открываем..." и начинаем затухание кнопки —
-      //    конверт ещё стоит закрытым и начнёт открываться только потом
+      // 1. Отправляем уведомление в фоне без задержки анимации
+      notifyTelegram();
+
+      // 2. Мягко скрываем кнопку и запускаем раскрытие конверта
       btnEl.disabled = true;
-      btnEl.textContent = "Открываем...";
-      btnEl.classList.add("hidden");
-
-      await Promise.all([
-        notifyTelegram(),
-        new Promise((resolve) => setTimeout(resolve, 400))
-      ]);
-
-      // Убираем кнопку из потока, когда затухание уже завершилось
-      btnEl.style.display = "none";
-
-      // 2. Только теперь начинаем открывать конверт
+      btnEl.classList.add("fading");
       envelopeEl.classList.add("opened");
 
+      // 3. Плавно уводим старый текст и одновременно перестраиваем высоту нижней области
       setTimeout(() => {
+        btnCollapseEl.classList.add("collapsed");
+        summaryExpandEl.classList.add("expanded");
+        titleEl.classList.add("text-fading-out");
+        subtitleEl.classList.add("text-fading-out");
+      }, 180);
+
+      // 4. Подменяем текст в момент нулевой прозрачности и плавно проявляем вместе с блоком условий
+      setTimeout(() => {
+        titleEl.classList.remove("text-fading-out");
+        subtitleEl.classList.remove("text-fading-out");
+        titleEl.classList.add("text-preparing-in");
+        subtitleEl.classList.add("text-preparing-in");
+
         titleEl.textContent = "Подписка Apple Music";
         subtitleEl.innerHTML =
           `Вам доступен 1 месяц Apple Music бесплатно. Активировать доступ можно по ` +
           `<a class="subtitle-link" href="${MUSIC_URL}" target="_blank" rel="noopener">ссылке</a>.`;
+
+        void titleEl.offsetWidth;
+
+        titleEl.classList.remove("text-preparing-in");
+        subtitleEl.classList.remove("text-preparing-in");
         summaryEl.classList.add("visible");
-      }, 360);
+      }, 480);
+
+      // 5. Возвращаем overflow: visible после раскрытия, чтобы тень блока отображалась полностью
+      setTimeout(() => {
+        summaryInnerEl.classList.add("settled");
+      }, 980);
     });
   </script>
 </body>
